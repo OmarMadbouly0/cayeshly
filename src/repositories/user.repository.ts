@@ -22,15 +22,15 @@ export const userRepository = {
       },
       data: {
         name: input.name,
-        pinHash: input.pinHash,
+        pin_hash: input.pinHash,
         onboarded: true,
-        pinFailedAttempts: 0,
-        pinLockedUntil: null,
+        pin_failed_attempts: 0,
+        pin_locked_until: null,
       },
       select: {
         id: true,
         name: true,
-        phoneNumber: true,
+        phone_number: true,
         onboarded: true,
       },
     });
@@ -42,8 +42,8 @@ export const userRepository = {
       select: {
         id: true,
         name: true,
-        phoneNumber: true,
-        phoneNumberVerified: true,
+        phone_number: true,
+        phone_number_verified: true,
         onboarded: true,
       },
     });
@@ -55,12 +55,12 @@ export const userRepository = {
       select: {
         id: true,
         name: true,
-        phoneNumber: true,
-        phoneNumberVerified: true,
+        phone_number: true,
+        phone_number_verified: true,
         onboarded: true,
-        pinHash: true,
-        pinFailedAttempts: true,
-        pinLockedUntil: true,
+        pin_hash: true,
+        pin_failed_attempts: true,
+        pin_locked_until: true,
       },
     });
   },

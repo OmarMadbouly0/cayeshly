@@ -29,7 +29,7 @@ export async function requireTransactionPin(
   if (!user) {
     throw new NotFoundError("User not found.");
   }
-  const isPinValid = await verifyTransactionPin(pin, user.pinHash!);
+  const isPinValid = await verifyTransactionPin(pin, user.pin_hash!);
   if (!isPinValid) {
     throw new ForbiddenError("Invalid transaction pin.");
   }

@@ -11,7 +11,9 @@ export const transactionListQuerySchema = paginationQuerySchema.extend({
 });
 export type TransactionListInput = z.infer<typeof transactionListQuerySchema>;
 
-export const reviewTransactionSchema = z.object({
-  status: z.enum(WalletTransactionStatus).exclude(["pending"]),
-});
+export const reviewTransactionSchema = z
+  .object({
+    status: z.enum(WalletTransactionStatus).exclude(["pending"]),
+  })
+  .strict();
 export type ReviewTransactionInput = z.infer<typeof reviewTransactionSchema>;

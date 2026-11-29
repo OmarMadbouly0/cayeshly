@@ -7,22 +7,22 @@ async function seed() {
     throw new Error("Set DATABASE_URL to a test database before seeding.");
   }
 
-  const pinHash = await hashTransactionPin("123456");
+  const pin_hash = await hashTransactionPin("123456");
   await prisma.$transaction(async (tx) => {
     await tx.user.upsert({
-      where: { phoneNumber: "+15550100001" },
+      where: { phone_number: "+15550100001" },
       update: {},
       create: {
         id: "postman-user",
         name: "Postman User",
         email: "+15550100001@phone.cayeshly.temp",
-        phoneNumber: "+15550100001",
-        phoneNumberVerified: true,
+        phone_number: "+15550100001",
+        phone_number_verified: true,
       },
     });
     const admin = await tx.user.upsert({
       where: {
-        phoneNumber: "+15550100002",
+        phone_number: "+15550100002",
         email: "+15550100002@phone.cayeshly.temp",
       },
       update: { role: "admin", onboarded: true },
@@ -30,21 +30,46 @@ async function seed() {
         id: "postman-admin",
         name: "Postman Admin",
         email: "+15550100002@phone.cayeshly.temp",
-        phoneNumber: "+15550100002",
-        phoneNumberVerified: true,
+        phone_number: "+15550100002",
+        phone_number_verified: true,
         onboarded: true,
         role: "admin",
-        pinHash,
+        pin_hash,
       },
-      select: { id: true, pinHash: true },
+      select: { id: true, pin_hash: true },
     });
-    if (!admin.pinHash) {
-      await tx.user.update({ where: { id: admin.id }, data: { pinHash } });
+    if (!admin.pin_hash) {
+      await tx.user.update({ where: { id: admin.id }, data: { pin_hash } });
     }
     await tx.wallet.upsert({
-      where: { userId: admin.id },
+      where: { user_id: admin.id },
       update: {},
-      create: { userId: admin.id },
+      create: { user_id: admin.id },
+    });
+    const sender = await tx.user.upsert({
+      where: { id: "postman-transfer-sender" },
+      update: {},
+      create: {
+        id: "postman-transfer-sender",
+        name: "Postman Transfer Sender",
+        email: "+15550100003@phone.cayeshly.temp",
+        phone_number: "+15550100003",
+        phone_number_verified: true,
+        onboarded: true,
+        pin_hash,
+      },
+      select: { id: true },
+    });
+    await tx.wallet.upsert({
+      where: { user_id: sender.id },
+      update: {},
+      create: {
+        user_id: sender.id,
+        balance: 500,
+        transactions: {
+          create: { amount: 500, type: "deposit", status: "completed" },
+        },
+      },
     });
   });
   console.log("Postman fixtures ready. Sign in using the user and admin OTP requests.");

@@ -3,10 +3,13 @@ import { Decimal } from "@/generated/prisma/internal/prismaNamespace";
 import prisma from "@/lib/prisma";
 import { pageArgs } from "@/shared/pagination";
 import type { PaginationInput } from "@/shared/validation/pagination.schema";
+import { WalletTransactionType } from "@/generated/prisma/enums";
+import { WalletTransactionStatus } from "@/generated/prisma/enums";
+
 export const walletRepository = {
   async create(tx: Prisma.TransactionClient, userId: string) {
     return tx.wallet.create({
-      data: { userId },
+      data: { user_id: userId },
       select: {
         id: true,
         balance: true,
@@ -35,7 +38,7 @@ export const walletRepository = {
     tx: Prisma.TransactionClient = prisma,
   ) {
     return tx.wallet.findUnique({
-      where: { userId },
+      where: { user_id: userId },
       select: {
         id: true,
         balance: true,
@@ -46,7 +49,7 @@ export const walletRepository = {
     walletId: number,
     { page, pageSize }: PaginationInput,
   ) {
-    const where = { wallet_id: walletId };
+    const where = { OR: [{ wallet_id: walletId }, { to_wallet_id: walletId }] };
     const { skip, take } = pageArgs(page, pageSize);
 
     const [items, total] = await Promise.all([
@@ -56,6 +59,8 @@ export const walletRepository = {
         take,
         select: {
           id: true,
+          wallet_id: true,
+          to_wallet_id: true,
           amount: true,
           type: true,
           status: true,
@@ -70,15 +75,19 @@ export const walletRepository = {
   },
   async createTransactionRequest(
     walletId: number,
+    to_walletId: number | null,
     amount: Decimal,
-    type: "deposit" | "withdrawal",
+    type: WalletTransactionType,
+    status: WalletTransactionStatus = "pending",
     tx: Prisma.TransactionClient,
   ) {
     return tx.walletTransaction.create({
       data: {
         wallet_id: walletId,
+        to_wallet_id: to_walletId,
         amount,
         type,
+        status,
       },
       select: {
         id: true,
@@ -146,9 +155,19 @@ export const walletRepository = {
       where: {
         id: transactionId,
         status: "pending",
-        wallet: { userId: userId },
+        wallet: { user_id: userId },
       },
       data: { status: "canceled" },
+    });
+  },
+
+  async getWalletById(walletId: number, tx: Prisma.TransactionClient) {
+    return tx.wallet.findUnique({
+      where: { id: walletId },
+      select: {
+        id: true,
+        balance: true,
+      },
     });
   },
 };
