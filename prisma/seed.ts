@@ -10,27 +10,20 @@ async function seed() {
   const pin_hash = await hashTransactionPin("123456");
   await prisma.$transaction(async (tx) => {
     await tx.user.upsert({
-      where: { phone_number: "+15550100001" },
+      where: { phone_number: "+201000000001" },
       update: {},
       create: {
-        id: "postman-user",
         name: "Postman User",
-        email: "+15550100001@phone.cayeshly.temp",
-        phone_number: "+15550100001",
+        phone_number: "+201000000001",
         phone_number_verified: true,
       },
     });
     const admin = await tx.user.upsert({
-      where: {
-        phone_number: "+15550100002",
-        email: "+15550100002@phone.cayeshly.temp",
-      },
+      where: { phone_number: "+201000000002" },
       update: { role: "admin", onboarded: true },
       create: {
-        id: "postman-admin",
         name: "Postman Admin",
-        email: "+15550100002@phone.cayeshly.temp",
-        phone_number: "+15550100002",
+        phone_number: "+201000000002",
         phone_number_verified: true,
         onboarded: true,
         role: "admin",
@@ -47,13 +40,11 @@ async function seed() {
       create: { user_id: admin.id },
     });
     const sender = await tx.user.upsert({
-      where: { id: "postman-transfer-sender" },
+      where: { phone_number: "+201000000003" },
       update: {},
       create: {
-        id: "postman-transfer-sender",
         name: "Postman Transfer Sender",
-        email: "+15550100003@phone.cayeshly.temp",
-        phone_number: "+15550100003",
+        phone_number: "+201000000003",
         phone_number_verified: true,
         onboarded: true,
         pin_hash,
@@ -72,7 +63,9 @@ async function seed() {
       },
     });
   });
-  console.log("Postman fixtures ready. Sign in using the user and admin OTP requests.");
+  console.log(
+    "Postman fixtures ready. Sign in using the user and admin OTP requests.",
+  );
 }
 
 seed()

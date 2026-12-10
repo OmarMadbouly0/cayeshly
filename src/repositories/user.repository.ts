@@ -1,7 +1,21 @@
 import type { Prisma } from "@/generated/prisma/client";
+import prisma from "@/lib/prisma";
 
 export const userRepository = {
-  async lockById(tx: Prisma.TransactionClient, userId: string) {
+  async upsertVerifiedPhone(phoneNumber: string) {
+    return prisma.user.upsert({
+      where: { phone_number: phoneNumber },
+      create: {
+        name: phoneNumber,
+        phone_number: phoneNumber,
+        phone_number_verified: true,
+      },
+      update: { phone_number_verified: true },
+      select: { id: true, name: true, onboarded: true, role: true },
+    });
+  },
+
+  async lockById(tx: Prisma.TransactionClient, userId: number) {
     await tx.$queryRaw`
       SELECT "id"
       FROM "users"
@@ -12,7 +26,7 @@ export const userRepository = {
 
   async completeOnboarding(
     tx: Prisma.TransactionClient,
-    userId: string,
+    userId: number,
     input: { name: string; pinHash: string },
   ) {
     return tx.user.update({
@@ -36,8 +50,8 @@ export const userRepository = {
     });
   },
 
-  async findById(tx: Prisma.TransactionClient, userId: string) {
-    return tx.user.findUnique({
+  async findById(userId: number, db: Prisma.TransactionClient = prisma) {
+    return db.user.findUnique({
       where: { id: userId },
       select: {
         id: true,
@@ -45,11 +59,12 @@ export const userRepository = {
         phone_number: true,
         phone_number_verified: true,
         onboarded: true,
+        role: true,
       },
     });
   },
 
-  async findByIdWithPinHash(tx: Prisma.TransactionClient, userId: string) {
+  async findByIdWithPinHash(tx: Prisma.TransactionClient, userId: number) {
     return tx.user.findUnique({
       where: { id: userId },
       select: {

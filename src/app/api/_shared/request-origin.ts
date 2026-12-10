@@ -1,10 +1,9 @@
-import { auth } from "@/lib/auth";
 import { ForbiddenError } from "@/shared/errors/application-error";
 
-export async function requireTrustedOrigin(request: Request): Promise<void> {
+export function requireTrustedOrigin(request: Request): void {
   const origin = request.headers.get("origin");
-  const context = await auth.$context;
-  if (!origin || !context.isTrustedOrigin(origin)) {
+  const trustedOrigin = new URL(process.env.APP_URL || request.url).origin;
+  if (origin !== trustedOrigin) {
     throw new ForbiddenError("Untrusted request origin.");
   }
 }

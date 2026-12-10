@@ -1,26 +1,47 @@
-import { auth } from "@/lib/auth";
+import { NextRequest } from "next/server";
+import { cookies } from "next/headers";
+import { verifyToken } from "@/lib/jwt";
+import { userRepository } from "@/repositories/user.repository";
 import {
   ForbiddenError,
   UnauthorizedError,
 } from "@/shared/errors/application-error";
 
-export type AuthenticatedUser = typeof auth.$Infer.Session.user;
-export type UserRole = NonNullable<AuthenticatedUser["role"]>;
+export type UserRole = "user" | "admin";
+export type AuthenticatedUser = {
+  id: number;
+  name: string;
+  phoneNumber: string;
+  onboarded: boolean;
+  role: UserRole;
+};
 
-//logined
-export async function getCurrentUser(request: Request) {
-  const session = await auth.api.getSession({
-    headers: request.headers,
-  });
-
-  if (!session) {
+export async function getCurrentUser(
+  request?: Request,
+): Promise<AuthenticatedUser> {
+  const cookieStore = request
+    ? new NextRequest(request.url, { headers: request.headers }).cookies
+    : await cookies();
+  const token = cookieStore.get("token")?.value;
+  if (!token) {
     throw new UnauthorizedError("Authentication required.");
   }
 
-  return session.user;
+  const payload = verifyToken(token);
+  const user = await userRepository.findById(payload.userId);
+  if (!user) {
+    throw new UnauthorizedError("Authentication required.");
+  }
+
+  return {
+    id: user.id,
+    name: user.name,
+    phoneNumber: user.phone_number,
+    onboarded: user.onboarded,
+    role: user.role,
+  };
 }
 
-//logined and onbaorded
 export async function requireOnboardedUser(request: Request) {
   const user = await getCurrentUser(request);
 

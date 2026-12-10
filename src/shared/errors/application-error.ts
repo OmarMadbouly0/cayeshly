@@ -21,6 +21,12 @@ export class UnauthorizedError extends ApplicationError {
   }
 }
 
+export class RateLimitError extends ApplicationError {
+  constructor(message: string, readonly retryAfterSeconds: number) {
+    super(message, 429);
+  }
+}
+
 export class PaymentRequiredError extends ApplicationError {
   constructor(message: string) {
     super(message, 402);

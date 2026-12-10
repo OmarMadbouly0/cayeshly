@@ -10,7 +10,7 @@ import { parseInput } from "@/shared/validation/parse-input";
 
 export async function POST(request: Request) {
   try {
-    await requireTrustedOrigin(request);
+    requireTrustedOrigin(request);
     const currentUser = await requireOnboardedUser(request);
     requireRole(currentUser, "user");
 

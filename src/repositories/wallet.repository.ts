@@ -7,7 +7,7 @@ import { WalletTransactionType } from "@/generated/prisma/enums";
 import { WalletTransactionStatus } from "@/generated/prisma/enums";
 
 export const walletRepository = {
-  async create(tx: Prisma.TransactionClient, userId: string) {
+  async create(tx: Prisma.TransactionClient, userId: number) {
     return tx.wallet.create({
       data: { user_id: userId },
       select: {
@@ -34,7 +34,7 @@ export const walletRepository = {
   `;
   },
   async getWalletByUserId(
-    userId: string,
+    userId: number,
     tx: Prisma.TransactionClient = prisma,
   ) {
     return tx.wallet.findUnique({
@@ -148,7 +148,7 @@ export const walletRepository = {
   },
   async cancelTransaction(
     tx: Prisma.TransactionClient,
-    userId: string,
+    userId: number,
     transactionId: number,
   ) {
     return tx.walletTransaction.update({

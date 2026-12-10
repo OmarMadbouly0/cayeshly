@@ -9,7 +9,7 @@ import { requireOnboardedUser } from "@/lib/current-user";
 import { requireRole } from "@/lib/require-role";
 export async function POST(request: Request) {
   try {
-    await requireTrustedOrigin(request);
+    requireTrustedOrigin(request);
     const currentUser = await requireOnboardedUser(request);
     requireRole(currentUser, "user");
     const body = await readJsonBody(request);

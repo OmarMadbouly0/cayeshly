@@ -14,7 +14,7 @@ export async function PATCH(
   context: { params: Promise<{ transactionId: string }> },
 ) {
   try {
-    await requireTrustedOrigin(request);
+    requireTrustedOrigin(request);
     const user = await getCurrentUser(request);
     requireRole(user, "admin");
     const transactionId = parseId((await context.params).transactionId);

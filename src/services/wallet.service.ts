@@ -16,7 +16,7 @@ import { requireTransactionPin } from "@/lib/pin";
 
 export const walletService = {
   async getWalletByUserId(
-    userId: string,
+    userId: number,
     tx: Prisma.TransactionClient = prisma,
   ) {
     const wallet = await walletRepository.getWalletByUserId(userId, tx);
@@ -27,7 +27,7 @@ export const walletService = {
     }
     return wallet;
   },
-  async getWalletSummary(userId: string) {
+  async getWalletSummary(userId: number) {
     return prisma.$transaction(async (tx) => {
       const wallet = await walletService.getWalletByUserId(userId, tx);
       const frozenBalance = await walletRepository.getFrozenBalance(
@@ -41,7 +41,7 @@ export const walletService = {
       };
     });
   },
-  async getTransactionsByUserId(userId: string, pagination: PaginationInput) {
+  async getTransactionsByUserId(userId: number, pagination: PaginationInput) {
     const wallet = await walletService.getWalletByUserId(userId);
     const { items, total } = await walletRepository.getTransactionsByWalletId(
       wallet.id,
@@ -51,7 +51,7 @@ export const walletService = {
     return pageResult(items, total, pagination.page, pagination.pageSize);
   },
 
-  async walletDeposit(userId: string, input: WalletTransactionInput) {
+  async walletDeposit(userId: number, input: WalletTransactionInput) {
     return withTransaction(async (tx) => {
       const wallet = await walletService.getWalletByUserId(userId, tx);
       if (!wallet) {
@@ -72,7 +72,7 @@ export const walletService = {
     });
   },
 
-  async requestWithdrawal(userId: string, input: WalletTransactionInput) {
+  async requestWithdrawal(userId: number, input: WalletTransactionInput) {
     const { id } = await walletService.getWalletByUserId(userId, prisma);
     return withTransaction(async (tx) => {
       await requireTransactionPin(userId, input.pin, tx);
@@ -96,7 +96,7 @@ export const walletService = {
       );
     });
   },
-  async cancelTransaction(userId: string, transactionId: number) {
+  async cancelTransaction(userId: number, transactionId: number) {
     return withTransaction(async (tx) => {
       await walletRepository.lockTransactionById(tx, transactionId);
       const transaction = await walletRepository.getTransactionById(
@@ -112,7 +112,7 @@ export const walletService = {
       await walletRepository.cancelTransaction(tx, userId, transactionId);
     });
   },
-  async walletTransfer(userId: string, input: WalletTransferInput) {
+  async walletTransfer(userId: number, input: WalletTransferInput) {
     return withTransaction(async (tx) => {
       const { id: senderId } = await walletService.getWalletByUserId(
         userId,

@@ -13,13 +13,13 @@ import {
 import { parseInput } from "@/shared/validation/parse-input";
 
 export const onboardingService = {
-  async complete(userId: string, input: CompleteOnboardingInput) {
+  async complete(userId: number, input: CompleteOnboardingInput) {
     const validatedInput = parseInput(completeOnboardingSchema, input);
     const pinHash = await hashTransactionPin(validatedInput.pin);
 
     return withTransaction(async (tx) => {
       await userRepository.lockById(tx, userId);
-      const currentUser = await userRepository.findById(tx, userId);
+      const currentUser = await userRepository.findById(userId, tx);
 
       if (!currentUser) {
         throw new NotFoundError("User not found.");

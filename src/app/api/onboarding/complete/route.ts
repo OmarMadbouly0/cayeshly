@@ -9,7 +9,7 @@ import { requireTrustedOrigin } from "@/app/api/_shared/request-origin";
 
 export async function POST(request: Request) {
   try {
-    await requireTrustedOrigin(request);
+    requireTrustedOrigin(request);
     const currentUser = await getCurrentUser(request);
 
     const body = await readJsonBody(request);
