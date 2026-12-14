@@ -39,8 +39,6 @@ model User {
   phone_number          String
   phone_number_verified Boolean?
   pin_hash              String?
-  pin_failed_attempts   Int       @default(0)
-  pin_locked_until      DateTime?
 
   wallet Wallet?
 

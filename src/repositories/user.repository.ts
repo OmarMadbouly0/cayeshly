@@ -38,8 +38,6 @@ export const userRepository = {
         name: input.name,
         pin_hash: input.pinHash,
         onboarded: true,
-        pin_failed_attempts: 0,
-        pin_locked_until: null,
       },
       select: {
         id: true,
@@ -74,8 +72,6 @@ export const userRepository = {
         phone_number_verified: true,
         onboarded: true,
         pin_hash: true,
-        pin_failed_attempts: true,
-        pin_locked_until: true,
       },
     });
   },
